@@ -11,6 +11,9 @@ const Avaliacao = require("./models/Avaliacao");
 
 require('./models/relacionamentos')
 
+const session = require('express-session');
+const bcrypt = require('bcryptjs');
+
 app.engine(
     'handlebars',
     exphbs.engine({
@@ -31,11 +34,15 @@ app.use(express.urlencoded({ extended: true }))
 app.use(methodOverride('_method'));
 app.use(express.static('public'));
 
-/* sequelize.authenticate()
-  .then(() => console.log("Conectado ao banco!"));
-
-sequelize.sync()
-  .then(() => console.log("Tabela criada!"));*/
+app.use(session({
+    secret: 'futurelab-chave-secreta',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        maxAge: 1000 * 60 * 60
+    }
+}));
 
 app.get(
     '/login',
@@ -44,32 +51,113 @@ app.get(
     }
 );
 
-app.post(
-    '/login',
-    (req, res) => {
-        const { usuario, senha } = req.body;
+app.post('/login', async (req, res) => {
+    const { usuario, senha } = req.body;
 
-        if (usuario === 'discente' && senha === '1234') {
-            return res.redirect('/discente');
-        }
-
-        if (usuario === 'docente' && senha === '1234') {
-            return res.redirect('/docente');
-        }
-
-        if (usuario === 'gestor' && senha === '1234') {
-            return res.redirect('/gestor');
-        }
-
-        res.render(
-            'login',
-            {
-                erro: 'Usuário ou senha incorretos.'
+    try {
+        const usuarioEncontrado = await Usuario.findOne({
+            where: {
+                email: usuario
             }
+        });
+
+        if (!usuarioEncontrado) {
+            return res.render('login', {
+                erro: 'E-mail ou senha incorretos.'
+            });
+        }
+
+        const senhaCorreta = await bcrypt.compare(
+            senha,
+            usuarioEncontrado.senha
         );
 
+        if (!senhaCorreta) {
+            return res.render('login', {
+                erro: 'E-mail ou senha incorretos.'
+            });
+        }
+
+        req.session.usuario = {
+            id: usuarioEncontrado.id,
+            nome: usuarioEncontrado.nome,
+            email: usuarioEncontrado.email,
+            tipo: usuarioEncontrado.tipo
+        };
+
+        const destinos = {
+            discente: '/discente',
+            docente: '/docente',
+            gestor: '/gestor'
+        };
+
+        res.redirect(destinos[usuarioEncontrado.tipo]);
+
+    } catch (erro) {
+        console.error('Erro no login:', erro);
+        res.status(500).send('Erro ao realizar login.');
     }
-);
+});
+
+app.get('/logout', (req, res) => {
+    req.session.destroy((erro) => {
+        if (erro) {
+            return res.status(500).send('Erro ao sair.');
+        }
+
+        res.clearCookie('connect.sid');
+        res.redirect('/login');
+    });
+});
+
+app.use((req, res, next) => {
+
+    if (req.path === '/login') {
+        return next();
+    }
+
+    if (!req.session.usuario) {
+        return res.redirect('/login');
+    }
+
+    const tipo = req.session.usuario.tipo;
+    const caminho = req.path;
+
+    const rotasGestor = [
+        '/gestor',
+        '/usuarios',
+        '/inserirUsuario',
+        '/editarUsuario',
+        '/deletarUsuario',
+        '/inserirPergunta',
+        '/editarPergunta',
+        '/deletarPergunta',
+        '/editarAvaliacao',
+        '/deletarAvaliacao'
+    ];
+
+    const rotasDocente = ['/docente'];
+
+    const rotasDiscente = [
+        '/discente',
+        '/perfilDocente',
+        '/avaliarDocente'
+    ];
+
+    if (rotasGestor.some(r => caminho.startsWith(r)) && tipo !== 'gestor') {
+        return res.status(403).send('Acesso não autorizado.');
+    }
+
+    if (rotasDocente.some(r => caminho.startsWith(r)) && tipo !== 'docente') {
+        return res.status(403).send('Acesso não autorizado.');
+    }
+
+    if (rotasDiscente.some(r => caminho.startsWith(r)) && tipo !== 'discente') {
+        return res.status(403).send('Acesso não autorizado.');
+    }
+
+    next();
+});
 
 app.get(
     '/gestor',
@@ -220,64 +308,6 @@ app.delete(
     }
 );
 
-/*app.get("/", async (req, res) => {
-  const perguntas = await Pergunta.findAll();
-
-  let html = `
-    <h1>CRUD Perguntas</h1>
-
-    <form method="POST" action="/criar">
-      <input name="pergunta" required />
-      <button>Criar</button>
-    </form>
-
-    <hr>
-  `;
-
-  perguntas.forEach(p => {
-    html += `
-      <p>
-        ${p.pergunta}
-        <a href="/deletar/${p.id}">Deletar</a>
-        <a href="/editar/${p.id}">Editar</a>
-      </p>
-    `;
-  });
-
-  res.send(html);
-});
-
-app.post("/criar", async (req, res) => {
-  await Pergunta.create({ pergunta: req.body.pergunta });
-  res.redirect("/");
-});
-
-app.get("/deletar/:id", async (req, res) => {
-  await Pergunta.destroy({ where: { id: req.params.id } });
-  res.redirect("/");
-});
-
-
-app.get("/editar/:id", async (req, res) => {
-  const p = await Pergunta.findByPk(req.params.id);
-
-  res.send(`
-    <form method="POST" action="/editar/${p.id}">
-      <input name="pergunta" value="${p.pergunta}" required /inserirPergunta>
-      <button>Salvar</button>
-    </form>
-  `);
-});
-
-app.post("/editar/:id", async (req, res) => {
-  await Pergunta.update(
-    { pergunta: req.body.pergunta },
-    { where: { id: req.params.id } }
-  );
-
-  res.redirect("/");
-});*/
-
 app.get(
     '/inserirUsuario',
     (req, res) => {
@@ -288,14 +318,38 @@ app.get(
 app.post(
     '/inserirUsuario',
     async (req, res) => {
-        const { nome, email, idade, tipo, telefone, disciplina, formacao } = req.body;
-        try { await Usuario.create({ nome, email, idade, tipo, telefone, disciplina, formacao });
-        res.redirect('/usuarios');
-    } catch (erro) {
-        console.error('Erro ao inserir usuário:', erro);
-        res.status(500).send('Erro ao inserir usuário');
+        const {
+            nome,
+            email,
+            idade,
+            tipo,
+            telefone,
+            disciplina,
+            formacao,
+            senha
+        } = req.body;
+
+        try {
+            const senhaCriptografada = await bcrypt.hash(senha, 10);
+
+            await Usuario.create({
+                nome,
+                email,
+                idade,
+                tipo,
+                telefone,
+                disciplina,
+                formacao,
+                senha: senhaCriptografada
+            });
+
+            res.redirect('/usuarios');
+
+        } catch (erro) {
+            console.error('Erro ao inserir usuário:', erro);
+            res.status(500).send('Erro ao inserir usuário');
+        }
     }
-}
 );
 
 app.get(
@@ -654,7 +708,7 @@ app.delete(
 
 async function conectarBD() {
     try{
-        await sequelize.sync();
+        await sequelize.sync({alter: true});
         console.log('Conexão com o banco de dados estabelecida com sucesso!')
     } catch (erro) {
         console.error('Erro ao conectar:', erro);

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificações - Futurelab</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="lista-header">
+    <div><h1>Futurelab</h1><p>Central de notificações</p></div>
+    {{#if (eq origem "gestor")}}
+        <a href="/gestor" class="logout-button">Voltar ao painel</a>
+    {{else if (eq origem "docente")}}
+        <a href="/docente" class="logout-button">Voltar</a>
+    {{else}}
+        <a href="/discente" class="logout-button">Voltar</a>
+    {{/if}}
+</header>
+<main class="lista-container">
+    <div class="lista-topo">
+        <div><h2>Notificações</h2><p>Avisos direcionados ao seu perfil ou a todos os usuários.</p></div>
+        {{#if podeGerenciar}}<a href="/gestor/notificacoes/nova" class="btn-novo">+ Nova notificação</a>{{/if}}
+    </div>
+    {{#if notificacoes}}
+        <div class="notificacoes-lista">
+            {{#each notificacoes}}
+                <article class="notificacao-item">
+                    <div class="notificacao-conteudo">
+                        <span class="notificacao-destino">Destinatário: {{destinatario}}</span>
+                        <h3>{{titulo}}</h3>
+                        <p>{{mensagem}}</p>
+                        <small>Publicada em {{createdAt}}</small>
+                    </div>
+                    {{#if ../podeGerenciar}}
+                    <div class="acoes">
+                        <a href="/gestor/notificacoes/{{id}}/editar" class="btn-editar">Editar</a>
+                        <form action="/gestor/notificacoes/{{id}}?_method=DELETE" method="POST">
+                            <button type="submit" class="btn-excluir" onclick="return confirm('Excluir esta notificação?')">Excluir</button>
+                        </form>
+                    </div>
+                    {{/if}}
+                </article>
+            {{/each}}
+        </div>
+    {{else}}
+        <div class="lista-vazia"><div class="lista-vazia-icon">🔔</div><h3>Nenhuma notificação</h3><p>Não há avisos disponíveis para seu perfil.</p></div>
+    {{/if}}
+</main>
+</body>
+</html>

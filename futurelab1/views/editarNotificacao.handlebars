@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar notificação - Futurelab</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="editar-body">
+<main class="editar-container">
+    <div class="editar-header"><span class="editar-icon">🔔</span><h1>Editar notificação</h1><p>Atualize o aviso selecionado.</p></div>
+    <form action="/gestor/notificacoes/{{notificacao.id}}?_method=PUT" method="POST" class="editar-form">
+        <div class="campo"><label for="titulo">Título</label><input id="titulo" name="titulo" type="text" maxlength="120" minlength="3" value="{{notificacao.titulo}}" required></div>
+        <div class="campo"><label for="mensagem">Mensagem</label><textarea id="mensagem" name="mensagem" rows="6" maxlength="3000" minlength="3" required>{{notificacao.mensagem}}</textarea></div>
+        <div class="campo"><label for="destinatario">Enviar para</label><select id="destinatario" name="destinatario" required><option value="todos" {{#if (eq notificacao.destinatario "todos")}}selected{{/if}}>Todos os usuários</option><option value="discente" {{#if (eq notificacao.destinatario "discente")}}selected{{/if}}>Discentes</option><option value="docente" {{#if (eq notificacao.destinatario "docente")}}selected{{/if}}>Docentes</option><option value="gestor" {{#if (eq notificacao.destinatario "gestor")}}selected{{/if}}>Gestores</option></select></div>
+        <div class="editar-acoes"><a href="/gestor/notificacoes" class="btn-cancelar">Cancelar</a><button type="submit" class="btn-salvar">Salvar alterações</button></div>
+    </form>
+</main>
+</body>
+</html>
