@@ -13,14 +13,22 @@
         <p>Painel do Gestor</p>
     </div>
 
-    <a href="/login" class="logout-button">Sair</a>
+    <a href="/logout" class="logout-button">Sair</a>
 </header>
 
 <main class="gestor-container">
 
     <div class="gestor-welcome">
-        <h2>Bem-vindo, Gestor!</h2>
+        <h2>Bem-vindo, {{usuarioLogado.nome}}!</h2>
         <p>Gerencie os usuários, perguntas e avaliações do sistema.</p>
+        <p>Resumo geral dos registros e atividades do Futurelab.</p>
+        <div class="dashboard-metricas">
+            <div class="dashboard-metrica"><span>Usuários</span><strong>{{totalUsuarios}}</strong></div>
+            <div class="dashboard-metrica"><span>Perguntas</span><strong>{{totalPerguntas}}</strong></div>
+            <div class="dashboard-metrica"><span>Avaliações</span><strong>{{totalAvaliacoes}}</strong></div>
+            <div class="dashboard-metrica"><span>Notificações</span><strong>{{totalNotificacoes}}</strong></div>
+            <div class="dashboard-metrica"><span>Média das notas</span><strong>{{mediaAvaliacoes}}/5</strong></div>
+        </div>
     </div>
 
     <section class="gestor-section">
@@ -39,6 +47,11 @@
                 <div class="card-icon">❓</div>
                 <h3>Cadastrar Pergunta</h3>
                 <p>Adicione novas perguntas para as avaliações.</p>
+            </a>
+            <a href="/gestor/notificacoes/nova" class="gestor-card">
+                <div class="card-icon">🔔</div>
+                <h3>Nova notificação</h3>
+                <p>Envie um aviso para todos ou para um perfil específico.</p>
             </a>
 
         </div>
@@ -68,9 +81,31 @@
                 <h3>Avaliações</h3>
                 <p>Visualize e gerencie as avaliações realizadas.</p>
             </a>
+            <a href="/gestor/notificacoes" class="gestor-card">
+                <div class="card-icon">🔔</div>
+                <h3>Notificações</h3>
+                <p>Consulte, edite e exclua os avisos cadastrados.</p>
+            </a>
 
         </div>
 
+    </section>
+
+    <section class="gestor-section">
+        <h2>Notificações recentes</h2>
+        {{#if notificacoesRecentes}}
+            <div class="dashboard-notificacoes">
+                {{#each notificacoesRecentes}}
+                    <article class="dashboard-notificacao">
+                        <div><strong>{{titulo}}</strong><p>{{mensagem}}</p></div>
+                        <small>Destinatário: {{destinatario}}</small>
+                    </article>
+                {{/each}}
+            </div>
+        {{else}}
+            <p class="dashboard-sem-dados">Nenhuma notificação cadastrada ainda.</p>
+        {{/if}}
+        <a href="/gestor/notificacoes" class="btn-novo">Gerenciar notificações</a>
     </section>
 
 </main>

@@ -1,73 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inserir Avaliação</title>
+    <title>Cadastrar avaliação</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
-    <h1>Inserir Avaliação</h1>
-
-<form action="/inserirAvaliacao" method="POST">
-
-    <label>Usuário:</label>
-
-    <select name="usuarioId" required>
-
-        {{#each usuarios}}
-
-            <option value="{{id}}">
-                {{nome}}
-            </option>
-
-        {{/each}}
-
-    </select>
-
-    <br><br>
-
-    <label>Pergunta:</label>
-
-    <select name="perguntaId" required>
-
-        {{#each perguntas}}
-
-            <option value="{{id}}">
-                {{pergunta}}
-            </option>
-
-        {{/each}}
-
-    </select>
-
-    <br><br>
-
-    <label>Nota:</label>
-
-    <input
-        type="number"
-        name="nota"
-        min="1"
-        max="5"
-        required
-    >
-
-    <br><br>
-
-    <label>Comentário:</label>
-
-    <input
-        type="text"
-        name="comentario"
-    >
-
-    <br><br>
-
-    <button type="submit">
-        Avaliar
-    </button>
-
-    </form>
+<body class="editar-body">
+    <main class="editar-container">
+        <div class="editar-header">
+            <span class="editar-icon">📋</span>
+            <h1>Cadastrar avaliação</h1>
+            <p>Registre uma avaliação no sistema.</p>
+        </div>
+        <form action="/inserirAvaliacao" method="POST" class="editar-form">
+            <div class="campo">
+                <label for="discenteId">Discente</label>
+                <select id="discenteId" name="discenteId" required>
+                    <option value="">Selecione o discente</option>
+                    {{#each discentes}}<option value="{{id}}">{{nome}}</option>{{/each}}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="docenteId">Docente</label>
+                <select id="docenteId" name="docenteId" required>
+                    <option value="">Selecione o docente</option>
+                    {{#each docentes}}<option value="{{id}}">{{nome}}</option>{{/each}}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="perguntaId">Pergunta</label>
+                <select id="perguntaId" name="perguntaId" required>
+                    <option value="">Selecione a pergunta</option>
+                    {{#each perguntas}}<option value="{{id}}">{{pergunta}}</option>{{/each}}
+                </select>
+            </div>
+            <div class="campo">
+                <label for="nota">Nota</label>
+                <input type="number" id="nota" name="nota" min="1" max="5" required>
+            </div>
+            <div class="campo">
+                <label for="comentario">Comentário</label>
+                <textarea id="comentario" name="comentario" rows="4"></textarea>
+            </div>
+            <div class="editar-acoes">
+                <a href="/gestor/avaliacoes" class="btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn-salvar">Cadastrar avaliação</button>
+            </div>
+        </form>
+    </main>
 </body>
 </html>

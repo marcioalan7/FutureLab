@@ -35,6 +35,7 @@ const Usuario = sequelize.define(
         type: DataTypes.STRING,
         allowNull: true
     },
+
     senha: {
         type: DataTypes.STRING,
         allowNull: true

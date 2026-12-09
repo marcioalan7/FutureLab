@@ -31,6 +31,9 @@
                     Consulte as avaliações realizadas pelos discentes.
                 </p>
             </div>
+            {{#if (eq origem "gestor")}}
+                <a href="/inserirAvaliacao" class="btn-novo">+ Nova avaliação</a>
+            {{/if}}
         </div>
 
         {{#if avaliacoes}}

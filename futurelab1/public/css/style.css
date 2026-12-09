@@ -1467,3 +1467,55 @@ line-height: 1.5;
         width: 100%;
     }
 }
+/* Dashboard e central de notificações do Futurelab */
+.dashboard-metricas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 14px;
+    margin-top: 22px;
+}
+.dashboard-metrica {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+.dashboard-metrica span { color: #64748b; font-size: 13px; }
+.dashboard-metrica strong { color: #1e3a8a; font-size: 28px; }
+.dashboard-notificacoes { display: grid; gap: 12px; margin: 18px 0; }
+.dashboard-notificacao, .notificacao-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+.dashboard-notificacao p, .notificacao-conteudo p { color: #475569; margin-top: 8px; line-height: 1.55; }
+.dashboard-notificacao small, .notificacao-conteudo small { display: block; color: #64748b; margin-top: 10px; }
+.dashboard-notificacao small { white-space: nowrap; }
+.dashboard-sem-dados { color: #64748b; margin: 12px 0 20px; }
+.notificacoes-lista { display: grid; gap: 14px; }
+.notificacao-conteudo { flex: 1; min-width: 0; }
+.notificacao-conteudo h3 { margin: 8px 0; color: #1e293b; }
+.notificacao-destino { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.notificacao-item .acoes { display: flex; align-items: center; gap: 8px; }
+.notificacao-item .acoes form { margin: 0; }
+.campo input, .campo select, .campo textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #1f2937;
+    font: inherit;
+}
+@media (max-width: 700px) {
+    .dashboard-notificacao, .notificacao-item { flex-direction: column; }
+    .notificacao-item .acoes { width: 100%; }
+}
